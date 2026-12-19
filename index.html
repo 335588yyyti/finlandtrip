@@ -134,6 +134,23 @@ h3{font-size:18px;margin:0 0 8px}
 .plist li.grp{border-top:0;padding:14px 2px 2px;font-size:15px;font-weight:700;color:var(--green)}
 .plist li.grp:first-child{padding-top:4px}
 .plist li.grp + li{border-top:0}
+.maps{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.maps a{display:inline-flex;align-items:center;gap:4px;font-size:15px;text-decoration:none;color:var(--text);background:var(--card2);border:1px solid var(--line);padding:6px 12px;border-radius:99px}
+.wx{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;font-size:15px;color:var(--muted)}
+.wx .ic{font-size:22px;line-height:1}
+.wx .tp{font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
+.tasks{margin-top:10px;border:1px dashed var(--g-bd);border-radius:12px;padding:6px 12px 2px}
+.tasks .th{font-size:15px;font-weight:700;color:var(--green);padding-top:4px}
+.tasks .plist label{padding:8px 2px}
+.stamp{position:absolute;top:14px;right:14px;transform:rotate(-12deg);border:3px solid var(--green);color:var(--green);font-weight:800;font-size:16px;letter-spacing:.08em;padding:2px 10px;border-radius:8px;background:var(--card);pointer-events:none}
+.dayprog{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.dayprog .progress{flex:1;margin:0}
+.flights3{list-style:none;margin:0;padding:0}
+.flights3 li{padding:9px 0;border-top:1px dashed var(--line)}
+.flights3 li:first-child{border-top:0}
+.flights3 .fd{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:15px;margin-bottom:2px}
+.flights3 .fr{display:block}
+.flights3 .fn{font-size:14px}
 .levels{display:grid;gap:8px;margin:6px 0 0}
 .levels div{display:flex;gap:10px;align-items:flex-start;font-size:16px}
 .levels .lv{flex:0 0 auto;margin-top:2px}
@@ -228,7 +245,7 @@ footer{padding:36px 0 48px;text-align:center;color:var(--muted);font-size:15px}
       <p class="muted small" style="margin:0">團號 27ED125BRC-T｜2027/1/25（一）～ 2/3（三）</p>
     </div>
     <div class="card">
-      <div class="ctrl" style="margin-bottom:10px"><strong>去程</strong><span class="tag">1/25（一）長榮</span></div>
+      <div class="ctrl" style="margin-bottom:10px"><strong>去程</strong><span class="tag">1/25（一）長榮 BR071</span></div>
       <div class="flight">
         <div><div class="t">23:25</div><div class="c">桃園 TPE</div></div>
         <div class="arrow">✈</div>
@@ -237,7 +254,15 @@ footer{padding:36px 0 48px;text-align:center;color:var(--muted);font-size:15px}
       <p class="muted small" style="margin:10px 0 0;text-align:center">飛行約 14 小時 40 分｜抵達時台灣是 1/26 14:05</p>
     </div>
     <div class="card">
-      <div class="ctrl" style="margin-bottom:10px"><strong>回程</strong><span class="tag">2/2（二）長榮</span></div>
+      <div class="ctrl" style="margin-bottom:6px"><strong>中段航班</strong><span class="tag">芬蘭航空</span></div>
+      <ul class="flights3">
+        <li><span class="fd">1/27（三）<span class="tag fn">AY1402</span></span><span class="fr"><strong>10:30</strong> 慕尼黑 → <strong>14:05</strong> 赫爾辛基</span></li>
+        <li><span class="fd">1/31（日）<span class="tag fn">AY548</span></span><span class="fr"><strong>17:35</strong> 羅凡尼亞米 → <strong>18:55</strong> 赫爾辛基</span></li>
+        <li><span class="fd">2/1（一）<span class="tag fn">AY1401</span></span><span class="fr"><strong>07:55</strong> 赫爾辛基 → <strong>09:30</strong> 慕尼黑</span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="ctrl" style="margin-bottom:10px"><strong>回程</strong><span class="tag">2/2（二）長榮 BR072</span></div>
       <div class="flight">
         <div><div class="t">11:30</div><div class="c">慕尼黑 MUC</div></div>
         <div class="arrow">✈</div>
@@ -253,6 +278,7 @@ footer{padding:36px 0 48px;text-align:center;color:var(--muted);font-size:15px}
   <section id="days">
     <h2>每日行程</h2>
     <div class="note">D4–D6 其中一晚住<strong>極光玻璃屋</strong>（Northern Lights Village 或同級），哪一晚待確認；其他晚住 Scandic Rovaniemi City／Pohjanhovi／Arctic City Hotel 或同級。</div>
+    <div class="dayprog"><span class="small muted" id="dayProgTxt">闖關進度 0 / 10 天</span><div class="progress"><i id="dayProgBar"></i></div></div>
     <div id="dayList"></div>
   </section>
 
@@ -470,40 +496,59 @@ footer{padding:36px 0 48px;text-align:center;color:var(--muted);font-size:15px}
   });
 
   /* ---------- 3. 每日行程 ---------- */
+  var DATES = ["2027-01-25","2027-01-26","2027-01-27","2027-01-28","2027-01-29","2027-01-30","2027-01-31","2027-02-01","2027-02-02","2027-02-03"];
   var DAYS = [
     { d:"1/25（一）", t:"桃園出發", tags:["機上過夜"],
-      rows:[["行程","晚上集合，23:25 長榮飛慕尼黑"],["住","機上"]],
+      rows:[["行程","晚上集合，23:25 長榮 BR071 飛慕尼黑"],["住","機上"]],
+      wx:"tpe", maps:[["桃園機場第二航廈","Taoyuan International Airport Terminal 2"]], tasks:[["checkin","行李託運報到完成"],["sleep","在機上睡一覺"]],
       lv:"l1", lvName:"機上輕便", wear:"機上會冷可帶薄外套；大外套、毛帽放隨身，抵達慕尼黑清晨約 0°C 上下。" },
     { d:"1/26（二）", t:"慕尼黑市區", tags:[],
       rows:[["景點","BMW 世界、奧林匹克公園、新市政廳、瑪麗恩廣場"],["午","德國豬腳"],["晚","自理"],["住","LEONARDO／HOLIDAY INN／NH 或同級"]],
+      wx:"muc", maps:[["BMW 世界","BMW Welt München"],["奧林匹克公園","Olympiapark München"],["瑪麗恩廣場・新市政廳","Marienplatz München"]], tasks:[["bmw","逛 BMW 世界"],["rathaus","在瑪麗恩廣場拍新市政廳"],["pork","吃到德國豬腳"]],
       lv:"l2", lvName:"一般冬裝", wear:"保暖內層＋毛衣＋大外套、圍巾手套。" },
     { d:"1/27（三）", t:"飛赫爾辛基 → 極地夜臥火車", tags:["夜臥火車"],
-      rows:[["行程","慕尼黑飛赫爾辛基，搭極地夜臥火車往羅凡尼亞米（二人一室）"],["午","自理"],["晚","發餐費 €15／人"],["住","夜臥火車"]],
+      rows:[["行程","10:30 芬蘭航空 AY1402 慕尼黑飛赫爾辛基（14:05 抵達），晚上搭極地夜臥火車往羅凡尼亞米（二人一室）"],["午","自理"],["晚","發餐費 €15／人"],["住","夜臥火車"]],
+      wx:"hel", maps:[["慕尼黑機場","Munich Airport"],["赫爾辛基機場","Helsinki Airport"],["赫爾辛基中央車站","Helsinki Central Station"]], tasks:[["flight","搭上 AY1402 飛赫爾辛基"],["train","坐上極地夜臥火車"]],
       lv:"l2", lvName:"一般冬裝", wear:"好穿脫為主，車廂內有暖氣。<strong>備拖鞋和盥洗包</strong>放小袋子隨身，方便車上使用。" },
     { d:"1/28（四）", t:"羅凡尼亞米・聖誕老人村", tags:["追極光 第1晚"],
       rows:[["景點","聖誕老人村（跨北極圈證書、聖誕郵局）"],["午","聖誕老人村風味餐"],["晚","芬蘭風味餐"],["住","羅凡尼亞米（或極光玻璃屋，待確認）"]],
+      wx:"rvn", maps:[["聖誕老人村","Santa Claus Village Rovaniemi"]], tasks:[["arctic","拿到跨北極圈證書"],["post","在聖誕郵局寄明信片"],["aurora","看到極光"]],
       lv:"l3", lvName:"極地裝", wear:"三層洋蔥＋雪褲＋雪靴＋毛帽、脖圍、雙層手套。" },
     { d:"1/29（五）", t:"哈士奇雪橇・馴鹿雪橇", tags:["追極光 第2晚"],
       rows:[["景點","哈士奇雪橇、馴鹿雪橇"],["午","中式六菜一湯"],["晚","芬蘭風味餐"],["住","羅凡尼亞米（或極光玻璃屋，待確認）"]],
+      wx:"rvn", maps:[], tasks:[["husky","坐哈士奇雪橇"],["reindeer","坐馴鹿雪橇"],["aurora","看到極光"]],
       lv:"l3", lvName:"極地裝", wear:"坐雪橇迎風很冷，脖圍拉高遮臉，暖暖包貼背和腳底。" },
     { d:"1/30（六）", t:"凱米破冰船＋冰海漂浮", tags:["追極光 第3晚"],
       rows:[["景點","凱米破冰船、冰海漂浮（穿龍蝦裝，<strong>身高需 140cm 以上</strong>）"],["午晚","芬蘭風味餐"],["住","Scandic Kemi 或同級"]],
+      wx:"kem", maps:[["凱米破冰船","Arctic Icebreaker Sampo Kemi"]], tasks:[["ship","登上破冰船"],["float","冰海漂浮"],["aurora","看到極光"]],
       lv:"l4", lvName:"最保暖", wear:"全部穿上＋暖暖包。海上甲板風最大，手套和毛帽絕對不能少。" },
     { d:"1/31（日）", t:"聖誕老人私人見面會 → 飛赫爾辛基", tags:[],
-      rows:[["行程","聖誕老人私人見面會，之後飛赫爾辛基"],["午","中式六菜一湯"],["晚","芬蘭風味餐"],["住","Scandic Grand Marina／Meilahti 或同級"]],
+      rows:[["行程","聖誕老人私人見面會；17:35 芬蘭航空 AY548 羅凡尼亞米飛赫爾辛基（18:55 抵達）"],["午","中式六菜一湯"],["晚","芬蘭風味餐"],["住","Scandic Grand Marina／Meilahti 或同級"]],
+      wx:"rvn", maps:[["聖誕老人村","Santa Claus Village Rovaniemi"],["羅凡尼亞米機場","Rovaniemi Airport"]], tasks:[["santa","跟聖誕老人見面拍照"],["flight","搭上 AY548 飛赫爾辛基"]],
       lv:"l3", lvName:"極地裝", wear:"見面會拍照可穿好看的毛衣在裡面；到赫爾辛基換一般冬裝即可。" },
     { d:"2/1（一）", t:"飛慕尼黑 → 因戈爾斯塔特購物村", tags:[],
-      rows:[["行程","赫爾辛基飛慕尼黑，前往因戈爾斯塔特購物村 Outlet"],["午","中式"],["晚","自理"]],
+      rows:[["行程","07:55 芬蘭航空 AY1401 赫爾辛基飛慕尼黑（09:30 抵達），前往因戈爾斯塔特購物村 Outlet"],["提醒","早班機，飯店可能清晨就要出發，<strong>前一晚先整理好行李</strong>"],["午","中式"],["晚","自理"]],
+      wx:"muc", maps:[["赫爾辛基機場","Helsinki Airport"],["因戈爾斯塔特購物村","Ingolstadt Village"]], tasks:[["early","早班機準時出發"],["outlet","逛完購物村"]],
       lv:"l2", lvName:"一般冬裝", wear:"選好穿脫的，方便試穿衣服。" },
     { d:"2/2（二）", t:"慕尼黑飛桃園", tags:["機上過夜"],
-      rows:[["行程","11:30 長榮慕尼黑飛桃園"],["住","機上"]],
+      rows:[["行程","11:30 長榮 BR072 慕尼黑飛桃園"],["住","機上"]],
+      wx:"muc", maps:[["慕尼黑機場","Munich Airport"]], tasks:[["tax","有買東西的話，機場辦好退稅"],["bags","託運行李沒超重"]],
       lv:"l1", lvName:"機上輕便", wear:"雪靴、雪褲收進託運，換好走的鞋子。" },
     { d:"2/3（三）", t:"抵達桃園", tags:["回家"],
       rows:[["行程","06:30 抵達桃園"]],
+      wx:"tpe", maps:[], tasks:[["home","全家平安到家"]],
       lv:"l1", lvName:"機上輕便", wear:"台灣比芬蘭暖很多，穿薄外套即可，厚外套收進隨身包。" }
   ];
 
   var dayList = document.getElementById("dayList");
+  var DAY_TASKS = [];
+  function updateDayProg(){
+    var n = 0;
+    DAY_TASKS.forEach(function(d){ if (countChecked(d.items, d.key) === d.items.length) n++; });
+    var t = document.getElementById("dayProgTxt"), b = document.getElementById("dayProgBar");
+    if (t) t.textContent = "闖關進度 " + n + " / 10 天" + (n === 10 ? " 🎉" : "");
+    if (b) b.style.width = (n / 10 * 100) + "%";
+  }
   var todayIdx = twDayIndex(Date.now());
   DAYS.forEach(function(x, i){
     var c = el("article", "card day" + (todayIdx === i + 1 ? " today" : ""));
@@ -519,12 +564,79 @@ footer{padding:36px 0 48px;text-align:center;color:var(--muted);font-size:15px}
       });
       c.appendChild(tg);
     }
+    var wx = el("div", "wx", '<span class="ic">🌡️</span><span>出發前約 2 週開始顯示天氣預報</span>');
+    wx.setAttribute("data-loc", x.wx);
+    wx.setAttribute("data-date", DATES[i]);
+    c.appendChild(wx);
     var ul = el("ul", "rows");
     x.rows.forEach(function(r){ ul.appendChild(el("li", null, "<b>" + r[0] + "</b><span>" + r[1] + "</span>")); });
     c.appendChild(ul);
     c.appendChild(el("div", "outfit", "<strong>👕 保暖等級：</strong>" + '<span class="lv ' + x.lv + '">' + x.lvName + "</span>" + x.wear));
+    if (x.maps && x.maps.length){
+      var mp = el("div", "maps");
+      x.maps.forEach(function(m){
+        var a = el("a", null, "📍 " + m[0]);
+        a.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(m[1]);
+        a.target = "_blank"; a.rel = "noopener";
+        mp.appendChild(a);
+      });
+      c.appendChild(mp);
+    }
+    var tk = el("div", "tasks");
+    tk.appendChild(el("div", "th", "🎯 今日任務"));
+    var tul = el("ul", "plist");
+    tk.appendChild(tul);
+    c.appendChild(tk);
+    var items = x.tasks.map(function(t){ return { id:t[0], name:t[1] }; });
+    var key = "task:d" + (i + 1);
+    function upd(){
+      var done = countChecked(items, key) === items.length;
+      var st = c.querySelector(".stamp");
+      if (done && !st) c.appendChild(el("div", "stamp", "CLEAR ✓"));
+      if (!done && st) st.parentNode.removeChild(st);
+      updateDayProg();
+    }
+    DAY_TASKS.push({ items:items, key:key });
+    renderChecklist(tul, items, key, upd);
+    upd();
     dayList.appendChild(c);
   });
+  updateDayProg();
+
+  /* ---------- 每日天氣（Open-Meteo，免金鑰） ---------- */
+  (function(){
+    var LOCS = { tpe:[25.08,121.23,"桃園"], muc:[48.14,11.58,"慕尼黑"], hel:[60.17,24.94,"赫爾辛基"], rvn:[66.50,25.73,"羅凡尼亞米"], kem:[65.74,24.56,"凱米"] };
+    var keys = Object.keys(LOCS);
+    // 預報最多 16 天：離出發超過 15 天就不查
+    if (TRIP_START - Date.now() > 15 * DAY || Date.now() > HOME + DAY) return;
+    function icon(c){
+      if (c === 0) return ["☀️","晴"];
+      if (c <= 3) return ["⛅","多雲"];
+      if (c <= 48) return ["🌫️","霧"];
+      if (c <= 57) return ["🌦️","毛毛雨"];
+      if (c <= 67) return ["🌧️","雨"];
+      if (c <= 77) return ["🌨️","雪"];
+      if (c <= 82) return ["🌦️","陣雨"];
+      if (c <= 86) return ["🌨️","陣雪"];
+      return ["⛈️","雷雨"];
+    }
+    var url = "https://api.open-meteo.com/v1/forecast?latitude=" + keys.map(function(k){ return LOCS[k][0]; }).join(",") +
+      "&longitude=" + keys.map(function(k){ return LOCS[k][1]; }).join(",") +
+      "&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=16";
+    fetch(url).then(function(r){ return r.json(); }).then(function(data){
+      if (!Array.isArray(data)) data = [data];
+      Array.prototype.forEach.call(document.querySelectorAll(".wx[data-loc]"), function(w){
+        var k = w.getAttribute("data-loc"), dt = w.getAttribute("data-date");
+        var d = data[keys.indexOf(k)];
+        if (!d || !d.daily) return;
+        var j = d.daily.time.indexOf(dt);
+        if (j < 0){ w.innerHTML = '<span class="ic">🌡️</span><span>' + LOCS[k][2] + "：預報還沒出來，晚幾天再看</span>"; return; }
+        var ic = icon(d.daily.weather_code[j]);
+        w.innerHTML = '<span class="ic">' + ic[0] + "</span><span>" + LOCS[k][2] + " " + ic[1] + '</span><span class="tp">' +
+          Math.round(d.daily.temperature_2m_min[j]) + "° ～ " + Math.round(d.daily.temperature_2m_max[j]) + "°C</span>";
+      });
+    }).catch(function(){});
+  })();
 
   /* ---------- 通用勾選清單 ---------- */
   function renderChecklist(listEl, items, keyBase, onChange){
@@ -697,7 +809,8 @@ footer{padding:36px 0 48px;text-align:center;color:var(--muted);font-size:15px}
     { id:"gear", name:"雪橇業者是否借雪衣、雪靴" },
     { id:"igloo", name:"極光玻璃屋是哪一晚（D4–D6）" },
     { id:"train", name:"夜臥火車設備（盥洗、插座、毛巾）" },
-    { id:"domestic", name:"歐洲段航班（慕尼黑↔赫爾辛基、拉普蘭→赫爾辛基）是哪家航空、手提與託運限制" },
+    { id:"domestic", name:"芬蘭航空團體票（中段三段航班）的手提與託運行李限制" },
+    { id:"year", name:"行程表上中段航班年份寫 2026，確認機票是 2027 年" },
     { id:"handwarmer", name:"充電暖手寶算不算行動電源" },
     { id:"float", name:"冰海漂浮年齡限制" },
     { id:"santa", name:"聖誕老人拍照是否收費" },
